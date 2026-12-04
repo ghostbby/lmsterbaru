@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RuangEmosi VIII — LMS BK Berbasis TPACK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 12px 32px -10px rgba(79, 70, 229, 0.16)',
+            card: '0 4px 20px -4px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    .breath-circle {
+      transition: transform 1s ease-in-out, background-color 1s ease-in-out, border-color 1s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-indigo-50/80 via-slate-50 to-sky-50/80 text-slate-800">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- GERBANG LOGIN TERPISAH (SISWA vs GURU)                    -->
+  <!-- ========================================================= -->
+  <div id="login-gateway" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-indigo-700 via-purple-700 to-sky-700">
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-white/20">
+      <!-- Sisi Kiri: Branding RuangEmosi -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-indigo-950 via-indigo-900 to-purple-900 text-white p-7 sm:p-8 flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-3xl animate-float-slow">
+            🌈
+          </div>
+          <div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+              LMS BK SMP Kelas VIII • TPACK
+            </span>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold mt-3 leading-tight">
+              RuangEmosi VIII
+            </h1>
+            <p class="text-indigo-200 text-xs sm:text-sm mt-2 leading-relaxed">
+              Ruang belajar digital Bimbingan &amp; Konseling berbasis kerangka <strong>TPACK (David Merrill)</strong> untuk mengenali dan mengelola emosi remaja secara sehat.
+            </p>
+          </div>
+        </div>
+        <div class="space-y-2.5 text-xs text-indigo-100/90 border-t border-white/15 pt-4">
+          <div class="flex items-center gap-2"><span>📘</span> <span>4 Subtopik TPACK: E-Book, Infografis, Simulasi &amp; Video</span></div>
+          <div class="flex items-center gap-2"><span>⚡</span> <span>Progres Otomatis Saat Materi Dibuka</span></div>
+          <div class="flex items-center gap-2"><span>☁️</span> <span>Rekap Lengkap Siswa Terhubung ke Spreadsheet Guru</span></div>
+        </div>
+      </div>
+
+      <!-- Sisi Kanan: Form Login Siswa / Guru -->
+      <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-5">
+        <div class="flex rounded-2xl bg-slate-100 p-1.5 border border-slate-200" role="tablist">
+          <button type="button" id="login-tab-siswa" onclick="switchLoginTab('siswa')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
+            🎓 Login Siswa
+          </button>
+          <button type="button" id="login-tab-guru" onclick="switchLoginTab('guru')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-amber-700">
+            👩‍🏫 Login Guru
+          </button>
+        </div>
+
+        <!-- Form Login Siswa -->
+        <form id="form-login-siswa" onsubmit="handleStudentLogin(event)" class="space-y-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Masuk Ruang Belajar Siswa</h2>
+            <p class="text-xs text-slate-500">Isi identitasmu untuk memulai pembelajaran. Kehadiran dan aktivitasmu terekam otomatis.</p>
+          </div>
+          <div>
+            <label for="login-stu-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+            <input id="login-stu-name" type="text" required placeholder="Contoh: Ni Luh Putu Sari" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 px-4 py-2.5 text-sm outline-none transition" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="login-stu-class" class="block text-xs font-bold text-slate-700 mb-1">Kelas *</label>
+              <input id="login-stu-class" type="text" required placeholder="Contoh: VIII-A" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 px-4 py-2.5 text-sm outline-none transition" />
+            </div>
+            <div>
+              <label for="login-stu-absen" class="block text-xs font-bold text-slate-700 mb-1">No. Absen *</label>
+              <input id="login-stu-absen" type="text" required placeholder="Contoh: 12" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 px-4 py-2.5 text-sm outline-none transition" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition shadow-md">
+            🚀 Masuk Sebagai Siswa
+          </button>
+        </form>
+
+        <!-- Form Login Guru -->
+        <form id="form-login-guru" onsubmit="handleTeacherLogin(event)" class="hidden space-y-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Masuk Panel Guru BK</h2>
+            <p class="text-xs text-slate-500">Akses khusus guru untuk mengelola materi TPACK serta melihat seluruh portofolio &amp; skor siswa.</p>
+          </div>
+          <div>
+            <label for="login-teacher-name" class="block text-xs font-bold text-slate-700 mb-1">Nama Guru BK *</label>
+            <input id="login-teacher-name" type="text" required value="Guru BK SMP" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 px-4 py-2.5 text-sm outline-none transition" />
+          </div>
+          <div>
+            <label for="login-teacher-pin" class="block text-xs font-bold text-slate-700 mb-1">PIN Akses Guru * <span class="text-slate-400 font-normal">(Default: 1234)</span></label>
+            <input id="login-teacher-pin" type="password" required placeholder="Masukkan PIN Guru" class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 px-4 py-2.5 text-sm outline-none transition" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition shadow-md">
+            🔐 Masuk Sebagai Guru
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SHELL APLIKASI UTAMA LMS (SETELAH LOGIN)                  -->
+  <!-- ========================================================= -->
+  <div id="lms-app-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Header & Navigation -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-indigo-100 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+          <!-- Brand Identity -->
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow-md">
+              <span class="text-2xl">🌈</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900">RuangEmosi VIII</span>
+                <span id="role-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">Siswa Aktif</span>
+              </div>
+              <p class="text-xs text-slate-500 font-medium">Layanan BK SMP • Mengenali &amp; Mengelola Emosi (TPACK)</p>
+            </div>
+          </div>
+
+          <!-- User Pill & Logout -->
+          <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 bg-slate-100 border border-slate-200/80 rounded-2xl px-3.5 py-1.5">
+              <span id="header-avatar" class="text-lg">🎓</span>
+              <div class="text-xs leading-tight">
+                <div id="header-user-name" class="font-bold text-slate-800">Nama Pengguna</div>
+                <div id="header-user-meta" class="text-slate-500">Kelas VIII</div>
+              </div>
+            </div>
+            <button type="button" onclick="logoutLMS()" class="px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+              🚪 Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Tab Navigation (Tab Guru hanya muncul saat login sebagai Guru) -->
+        <nav aria-label="Menu Utama LMS" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2.5 pt-1">
+          <button data-tab="beranda" onclick="switchTab('beranda')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm">
+            <span>🏠</span>
+            <span>Beranda &amp; Pendahuluan</span>
+          </button>
+          <button data-tab="materi" onclick="switchTab('materi')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
+            <span>📚</span>
+            <span>Materi TPACK &amp; Tugas</span>
+          </button>
+          <button data-tab="aktivitas" onclick="switchTab('aktivitas')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
+            <span>🤝</span>
+            <span>Aktivitas &amp; Connect</span>
+          </button>
+          <button data-tab="evaluasi" onclick="switchTab('evaluasi')" class="nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700">
+            <span>📝</span>
+            <span>Evaluasi Akhir</span>
+          </button>
+          <button id="nav-tab-guru" data-tab="guru" onclick="switchTab('guru')" class="nav-tab hidden flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
+            <span>📊</span>
+            <span>Panel Guru &amp; Rekap Lengkap</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: BERANDA & PENDAHULUAN                             -->
+      <!-- ========================================================= -->
+      <section id="tab-beranda" class="tab-panel space-y-8">
+        <!-- Bagian Pendahuluan: Sapaan ke Siswa -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-sky-600 text-white p-6 sm:p-8 shadow-soft">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8 space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-sm">
+                <span>👋</span> Bagian Pendahuluan • Layanan Bimbingan &amp; Konseling
+              </span>
+              <h1 id="beranda-greeting-heading" class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight">
+                Halo Siswa Hebat! Selamat Datang di RuangEmosi VIII 🌈
+              </h1>
+              <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                Setiap hari kita merasakan beragam emosi—mulai dari senang dan bangga hingga kesal, kecewa, atau cemas. Melalui kelas digital berbasis TPACK ini, kamu akan diajak mengenali sinyal perasaanmu sendiri dan mempraktikkan cara mengelolanya dengan bijak.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button onclick="switchTab('materi')" class="px-5 py-2.5 rounded-2xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition shadow-sm">
+                  📚 Mulai Pelajari Materi
+                </button>
+                <button onclick="switchTab('aktivitas')" class="px-5 py-2.5 rounded-2xl bg-indigo-950/35 hover:bg-indigo-950/50 text-white font-bold text-sm border border-white/25 transition">
+                  🤝 Masuk Aktivitas &amp; Connect
+                </button>
+              </div>
+            </div>
+
+            <!-- Widget Cek Emosi Harian (Mood Check-in) -->
+            <div id="student-mood-widget" class="lg:col-span-4 bg-white/15 backdrop-blur-md border border-white/25 rounded-3xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-100">Cek Perasaanmu Hari Ini</span>
+                <span id="beranda-mood-time" class="text-[11px] text-indigo-100/90">Belum dicatat</span>
+              </div>
+              <div id="beranda-current-mood" class="flex items-center gap-3 bg-white/15 rounded-2xl p-3">
+                <span class="text-3xl">🙂</span>
+                <div>
+                  <div class="font-bold text-sm">Pilih Kondisi Hatimu</div>
+                  <div class="text-xs text-indigo-100">Tercatat otomatis di rekap guru</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Pilih perasaan hari ini">
+                <button type="button" onclick="recordStudentMood('Senang', '😄', 'Merasa senang dan bersemangat')" class="flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                  <span class="text-xl">😄</span>
+                  <span class="text-[10px] font-semibold mt-0.5">Senang</span>
+                </button>
+                <button type="button" onclick="recordStudentMood('Tenang', '😌', 'Hati terasa tenang dan damai')" class="flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                  <span class="text-xl">😌</span>
+                  <span class="text-[10px] font-semibold mt-0.5">Tenang</span>
+                </button>
+                <button type="button" onclick="recordStudentMood('Cemas', '😟', 'Merasa sedikit cemas atau khawatir')" class="flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                  <span class="text-xl">😟</span>
+                  <span class="text-[10px] font-semibold mt-0.5">Cemas</span>
+                </button>
+                <button type="button" onclick="recordStudentMood('Kesal', '😠', 'Merasa kesal atau jengkel')" class="flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                  <span class="text-xl">😠</span>
+                  <span class="text-[10px] font-semibold mt-0.5">Kesal</span>
+                </button>
+                <button type="button" onclick="recordStudentMood('Sedih', '😢', 'Merasa sedih dan butuh dukungan')" class="flex flex-col items-center p-2 rounded-2xl bg-white/10 hover:bg-white/25 transition">
+                  <span class="text-xl">😢</span>
+                  <span class="text-[10px] font-semibold mt-0.5">Sedih</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Progres Otomatis & 4 Skor Pribadi Siswa -->
+        <div id="student-overview-section" class="space-y-4">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-indigo-100 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Progres Belajar Otomatis</span>
+              <h2 id="student-progress-heading" class="font-display text-xl sm:text-2xl font-bold text-slate-900">0% Materi TPACK Terbuka (0/4 Modul)</h2>
+              <p class="text-xs text-slate-500">Status modul otomatis berubah menjadi <strong>Selesai</strong> ketika kamu membuka materi di tab <strong>Materi TPACK &amp; Tugas</strong>.</p>
+            </div>
+            <div class="w-full sm:w-56 space-y-1.5">
+              <div class="flex justify-between text-xs font-bold text-indigo-700">
+                <span>Capaian Materi</span>
+                <span id="student-progress-pct">0%</span>
+              </div>
+              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div id="student-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Kartu Skor Pribadi -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+              <span class="text-xs font-bold uppercase text-sky-600">1. Skor Diskusi</span>
+              <div id="card-score-diskusi" class="font-display text-3xl font-bold text-slate-900 mt-1">0</div>
+              <p id="card-status-diskusi" class="text-xs text-slate-500 mt-0.5">Belum berpartisipasi</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+              <span class="text-xs font-bold uppercase text-purple-600">2. Skor Kuis</span>
+              <div id="card-score-kuis" class="font-display text-3xl font-bold text-slate-900 mt-1">0</div>
+              <p id="card-status-kuis" class="text-xs text-slate-500 mt-0.5">Belum dikerjakan</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+              <span class="text-xs font-bold uppercase text-emerald-600">3. Skor Project</span>
+              <div id="card-score-project" class="font-display text-3xl font-bold text-slate-900 mt-1">0</div>
+              <p id="card-status-project" class="text-xs text-slate-500 mt-0.5">Belum dikumpulkan</p>
+            </div>
+            <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+              <span class="text-xs font-bold uppercase text-amber-600">4. Skor Evaluasi</span>
+              <div id="card-score-evaluasi" class="font-display text-3xl font-bold text-slate-900 mt-1">0</div>
+              <p id="card-status-evaluasi" class="text-xs text-slate-500 mt-0.5">Belum mengikuti tes</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tujuan Pembelajaran (1, 2, 3) & Petunjuk Belajar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-card space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl">🎯</div>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Capaian Layanan</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Tujuan Pembelajaran</h2>
+              </div>
+            </div>
+            <ol class="space-y-3 text-sm text-slate-700">
+              <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+                <span class="w-7 h-7 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <span><strong>Memahami Pengertian &amp; Jenis Emosi:</strong> Peserta didik mampu mengidentifikasi ragam emosi dasar serta mengenali pemicu munculnya emosi dalam diri sendiri.</span>
+              </li>
+              <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-purple-50/60 border border-purple-100">
+                <span class="w-7 h-7 rounded-xl bg-purple-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <span><strong>Menerapkan Prinsip Pengelolaan Emosi Sehat:</strong> Peserta didik mampu menganalisis situasi emosional remaja dan memilih respons yang konstruktif.</span>
+              </li>
+              <li class="flex items-start gap-3 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+                <span class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <span><strong>Mempraktikkan Langkah Kendali Emosi:</strong> Peserta didik mampu menerapkan langkah-langkah pengendalian emosi dan komunikasi asertif dalam kehidupan sehari-hari.</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-card space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">🧭</div>
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Alur Belajar Siswa</span>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Petunjuk Belajar</h2>
+              </div>
+            </div>
+            <div class="space-y-3 text-sm text-slate-700">
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <span class="text-lg">1️⃣</span>
+                <div><strong>Cek Perasaan &amp; Pelajari 4 Subtopik TPACK:</strong> Pilih kondisi perasaanmu hari ini, lalu buka <em>E-Book</em>, <em>Infografis Interaktif</em>, <em>Game Simulasi (+ Tugas Game)</em>, dan <em>Video Animasi (+ Tugas Video)</em>.</div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <span class="text-lg">2️⃣</span>
+                <div><strong>Ikuti Aktivitas &amp; Connect:</strong> Tuliskan pendapatmu di <em>Forum Diskusi</em>, konfirmasi kehadiran di <em>Zoom Meeting</em>, kerjakan <em>Kuis</em>, dan unggah <em>Project</em>.</div>
+              </div>
+              <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+                <span class="text-lg">3️⃣</span>
+                <div><strong>Kerjakan Evaluasi Akhir:</strong> Jawab soal <em>Pilihan Ganda</em> dan <em>Uraian</em> untuk melengkapi seluruh komponen penilaianmu.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: MATERI TPACK (DAVID MERRILL) & TUGAS MEDIA         -->
+      <!-- ========================================================= -->
+      <section id="tab-materi" class="tab-panel hidden space-y-8">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Kerangka TPACK • David Merrill</span>
+              <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Materi Pembelajaran &amp; Tugas Terhubung</h1>
+              <p class="text-sm text-slate-500 mt-1">Modul akan otomatis tertandai <strong>Selesai</strong> hanya setelah kamu membuka materi atau tautan tugasnya.</p>
+            </div>
+            <span id="materi-badge-summary" class="px-4 py-2 rounded-2xl bg-indigo-50 text-indigo-700 text-xs font-bold self-start md:self-auto">
+              0 / 4 Modul Dibuka
+            </span>
+          </div>
+        </div>
+
+        <!-- Grid 4 Subtopik TPACK David Merrill -->
+        <div id="tpack-modules-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: AKTIVITAS & CONNECT (PEDAGOGI TPACK)               -->
+      <!-- ========================================================= -->
+      <section id="tab-aktivitas" class="tab-panel hidden space-y-8">
+        <div class="bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 text-white rounded-3xl p-6 sm:p-7 shadow-soft">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/20">Pedagogical &amp; Technological Integration (TPACK)</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold mt-2">Aktivitas &amp; Connect Pembelajaran</h1>
+          <p class="text-sky-100 text-xs sm:text-sm mt-1 max-w-3xl">
+            Bangun kolaborasi melalui Diskusi Kelas, sesi tatap muka Zoom Meeting, Kuis Interaktif, Pengumpulan Project, serta Latihan Napas Tenang 4-4-4.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- 1. FORUM DISKUSI (KOSONG AWAL, HANYA TERISI KIRIMAN ASLI) -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl">💬</span>
+                  <div>
+                    <span class="text-[11px] font-bold uppercase text-sky-600">Diskusi &amp; Tanya Jawab</span>
+                    <h2 class="font-display text-xl font-bold text-slate-900">1. Forum Diskusi Kelas</h2>
+                  </div>
+                </div>
+                <span id="act-badge-diskusi" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700">Skor: 0</span>
+              </div>
+
+              <div class="rounded-2xl bg-sky-50/70 border border-sky-100 p-3.5 text-xs text-slate-700">
+                <strong>Pemantik Diskusi:</strong> <em>"Ceritakan situasi yang sering memicu emosi marah atau kecewa pada remaja SMP, lalu tuliskan langkah sehat yang kamu pilih untuk mengendalikannya!"</em>
+              </div>
+
+              <form onsubmit="submitDiscussionPost(event)" class="space-y-2.5">
+                <textarea id="diskusi-input" rows="3" required placeholder="Tuliskan pendapatmu di sini..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-sky-500 px-3.5 py-2.5 text-xs sm:text-sm outline-none"></textarea>
+                <button type="submit" class="w-full py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition">
+                  📨 Kirim Pendapat Diskusi
+                </button>
+              </form>
+
+              <!-- Daftar Kiriman Diskusi (Kosong Awal) -->
+              <div class="space-y-2 max-h-56 overflow-y-auto pr-1" id="diskusi-feed-list"></div>
+            </div>
+          </div>
+
+          <!-- 2. ZOOM MEETING & LATIHAN NAPAS 4-4-4 -->
+          <div class="space-y-6">
+            <!-- Zoom Meeting -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl">📹</span>
+                  <div>
+                    <span class="text-[11px] font-bold uppercase text-blue-600">Synchronous Connect</span>
+                    <h2 class="font-display text-xl font-bold text-slate-900">2. Zoom Meeting BK</h2>
+                  </div>
+                </div>
+                <span id="zoom-attendance-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Belum Hadir</span>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Ikuti sesi bimbingan klasikal langsung bersama Guru BK untuk membahas studi kasus dan berbagi pengalaman mengelola emosi.
+              </p>
+
+              <div class="flex flex-wrap gap-2.5">
+                <a id="zoom-join-link" href="https://zoom.us/" target="_blank" rel="noopener noreferrer" onclick="markZoomAttended()" class="flex-1 text-center py-2.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                  🎥 Gabung Zoom Meeting ↗
+                </a>
+                <button type="button" onclick="markZoomAttended()" class="py-2.5 px-4 rounded-2xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs sm:text-sm font-bold transition">
+                  ✅ Konfirmasi Hadir
+                </button>
+              </div>
+            </div>
+
+            <!-- Latihan Napas 4-4-4 -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <span class="text-[11px] font-bold uppercase text-teal-600">Praktik Regulasi Diri</span>
+                  <h3 class="font-display text-lg font-bold text-slate-900">Latihan Napas Tenang (4-4-4)</h3>
+                </div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="startBreathingExercise()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">▶ Mulai</button>
+                  <button type="button" onclick="stopBreathingExercise()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">⏹ Stop</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-4 bg-teal-50/60 border border-teal-100 rounded-2xl p-3.5">
+                <div id="breath-circle" class="breath-circle w-16 h-16 rounded-full bg-teal-100 border-2 border-teal-400 flex flex-col items-center justify-center shrink-0">
+                  <span id="breath-count" class="text-lg font-extrabold text-teal-700">4</span>
+                </div>
+                <div>
+                  <div id="breath-phase" class="font-display text-sm font-bold text-teal-900">Siap Berlatih</div>
+                  <p id="breath-instruction" class="text-xs text-slate-600">Tekan Mulai untuk menenangkan pikiran dan detak jantung.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. KUIS INTERAKTIF -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl">⚡</span>
+                <div>
+                  <span class="text-[11px] font-bold uppercase text-purple-600">Formative Assessment</span>
+                  <h2 class="font-display text-xl font-bold text-slate-900">3. Kuis Pemahaman Emosi</h2>
+                </div>
+              </div>
+              <span id="act-badge-kuis" class="px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700">Skor Kuis: 0</span>
+            </div>
+
+            <form id="quiz-form" onsubmit="submitQuizActivity(event)" class="space-y-3.5 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p class="font-bold text-slate-800">1. Langkah pertama yang tepat saat emosi marah mulai muncul adalah...</p>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_1" value="0" required /> Langsung meluapkan amarah agar cepat lega</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_1" value="25" /> Mengenali emosi tersebut dan menarik napas dalam untuk menenangkan diri</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_1" value="0" /> Menyalahkan teman di sekitar</label>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p class="font-bold text-slate-800">2. Manakah contoh kalimat asertif dalam mengungkapkan kekecewaan?</p>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_2" value="25" required /> "Aku merasa kecewa saat janji kita dibatalkan mendadak, lain kali kabari aku lebih awal ya."</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_2" value="0" /> "Kamu memang teman yang tidak pernah bisa diandalkan!"</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_2" value="0" /> Diam saja lalu memusuhi teman tanpa alasan</label>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p class="font-bold text-slate-800">3. Teknik pernapasan 4-4-4 berfungsi untuk...</p>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_3" value="0" required /> Membuat jantung berdetak lebih cepat</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_3" value="25" /> Menurunkan ketegangan fisik dan membantu pikiran kembali jernih</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_3" value="0" /> Menghilangkan semua masalah tanpa perlu diselesaikan</label>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <p class="font-bold text-slate-800">4. Mengapa semua jenis emosi (senang, sedih, takut, marah) wajar dialami manusia?</p>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_4" value="25" required /> Karena emosi adalah sinyal alami tubuh terhadap situasi yang dihadapi</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_4" value="0" /> Karena remaja tidak bisa mengendalikan perasaannya</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="q_kuis_4" value="0" /> Karena hanya emosi senang yang boleh dirasakan</label>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold transition shadow-sm">
+                🎯 Kirim Jawaban Kuis &amp; Simpan Skor
+              </button>
+            </form>
+          </div>
+
+          <!-- 4. PROJECT PEMBELAJARAN -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">🚀</span>
+                  <div>
+                    <span class="text-[11px] font-bold uppercase text-emerald-600">Project-Based Learning</span>
+                    <h2 class="font-display text-xl font-bold text-slate-900">4. Pengumpulan Project</h2>
+                  </div>
+                </div>
+                <span id="act-badge-project" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">Skor Project: 0</span>
+              </div>
+
+              <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-3.5 text-xs text-slate-700">
+                <strong>Instruksi Project:</strong> Buatlah poster digital, video pendek, atau jurnal peta emosi pribadi bertema <em>"5 Langkah Sehat Mengelola Emosi"</em>. Unggah ke Google Drive / Canva / YouTube lalu tempelkan tautan karyamu di bawah ini.
+              </div>
+
+              <form onsubmit="submitProjectWork(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Judul Karya Project *</label>
+                  <input id="project-title" type="text" required placeholder="Contoh: Poster Digital Tenangkan Hati Sebelum Beraksi" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Hasil Karya (Google Drive / Canva / YouTube) *</label>
+                  <input id="project-link" type="url" required placeholder="https://..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Singkat Karya *</label>
+                  <textarea id="project-desc" rows="2" required placeholder="Jelaskan pesan utama dari project yang kamu buat..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm outline-none focus:border-emerald-500"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                  📤 Kumpulkan Project &amp; Kirim ke Guru
+                </button>
+              </form>
+            </div>
+            <div id="project-submission-status" class="text-xs text-slate-500 bg-slate-50 rounded-2xl p-3 border border-slate-200/70">
+              Status: Belum ada project yang dikumpulkan.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: BAGIAN EVALUASI (PILIHAN GANDA & URAIAN)           -->
+      <!-- ========================================================= -->
+      <section id="tab-evaluasi" class="tab-panel hidden space-y-8">
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Penilaian Akhir Layanan BK</span>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Bagian Evaluasi (Pilihan Ganda &amp; Uraian)</h1>
+            <p class="text-sm text-slate-500 mt-1">Kerjakan soal pilihan ganda dan uraian studi kasus di bawah ini. Seluruh hasil otomatis terkirim ke Spreadsheet Guru.</p>
+          </div>
+          <div class="px-4 py-3 rounded-2xl bg-amber-50 border border-amber-200 text-right shrink-0">
+            <div class="text-xs font-bold text-amber-700">Skor Evaluasi Saat Ini</div>
+            <div id="eval-header-score" class="font-display text-2xl font-bold text-amber-900">0 / 100</div>
+          </div>
+        </div>
+
+        <form id="evaluasi-form" onsubmit="submitEvaluasiAkhir(event)" class="space-y-6">
+          <!-- Bagian A: Pilihan Ganda -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-card space-y-5">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="font-display text-xl font-bold text-slate-900">Bagian A. Tes Pilihan Ganda (Bobot 60%)</h2>
+              <p class="text-xs text-slate-500">Pilih satu jawaban yang paling tepat.</p>
+            </div>
+
+            <div class="space-y-4 text-xs sm:text-sm">
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <p class="font-bold text-slate-900">1. Andi merasa sangat kecewa karena tim basket kelasnya kalah di pertandingan antar kelas. Sikap pengelolaan emosi yang dewasa ditunjukkan oleh...</p>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_1" value="0" required /> Menyalahkan wasit dan menolak bersalaman dengan tim lawan</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_1" value="15" /> Menerima rasa kecewa, menenangkan diri, dan mengevaluasi kekompakan tim bersama teman</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_1" value="0" /> Memendam rasa marah dan keluar dari grup kelas</label>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <p class="font-bold text-slate-900">2. Perbedaan utama antara <em>merasakan emosi marah</em> dan <em>perilaku agresif</em> adalah...</p>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_2" value="15" required /> Emosi marah adalah perasaan yang wajar, sedangkan agresi adalah tindakan menyakiti yang bisa dikendalikan</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_2" value="0" /> Keduanya sama-sama dilarang dirasakan oleh pelajar</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_2" value="0" /> Perilaku agresif selalu terjadi secara otomatis tanpa pilihan</label>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <p class="font-bold text-slate-900">3. Saat teman sebangku berbicara dengan nada tinggi karena sedang panik menghadapi ujian, respons empatik yang tepat adalah...</p>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_3" value="0" required /> Membalas membentak agar ia sadar</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_3" value="15" /> Tetap tenang, tidak terpancing emosi, dan mengajaknya menarik napas sejenak</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_3" value="0" /> Menertawakan kepanikannya di depan teman lain</label>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                <p class="font-bold text-slate-900">4. Manfaat melakukan refleksi diri setelah mengalami ledakan emosi adalah...</p>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_4" value="15" required /> Mengenali pola pemicu emosi sehingga mampu merespons lebih baik di masa depan</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_4" value="0" /> Membuat diri terus-menerus menyesali kesalahan masa lalu</label>
+                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="eval_pg_4" value="0" /> Menghindari semua interaksi sosial dengan teman</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bagian B: Tes Uraian -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-card space-y-5">
+            <div class="border-b border-slate-100 pb-3">
+              <h2 class="font-display text-xl font-bold text-slate-900">Bagian B. Tes Uraian Studi Kasus (Bobot 40%)</h2>
+              <p class="text-xs text-slate-500">Jawablah dengan jelas dan lengkap.</p>
+            </div>
+
+            <div class="space-y-4 text-xs sm:text-sm">
+              <div>
+                <label for="eval-uraian-1" class="block font-bold text-slate-900 mb-1.5">
+                  1. Bayangkan kamu mendapat komentar kurang menyenangkan di grup media sosial kelas. Jelaskan secara runtut bagaimana kamu menerapkan 5 langkah mengelola emosi untuk menghadapi situasi tersebut! *
+                </label>
+                <textarea id="eval-uraian-1" rows="3" required placeholder="Tuliskan jawaban uraianmu secara lengkap..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 px-4 py-3 outline-none"></textarea>
+              </div>
+
+              <div>
+                <label for="eval-uraian-2" class="block font-bold text-slate-900 mb-1.5">
+                  2. Buatlah satu contoh kalimat komunikasi asertif (<em>"I-Message"</em>) kepada teman yang meminjam barangmu tanpa izin hingga rusak! *
+                </label>
+                <textarea id="eval-uraian-2" rows="3" required placeholder="Contoh: Aku merasa sedih dan kecewa ketika..." class="w-full rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-amber-500 px-4 py-3 outline-none"></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition shadow-md">
+              ✅ Kumpulkan Evaluasi &amp; Kirim Semua Data ke Spreadsheet Guru
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: PANEL GURU & REKAP LENGKAP SISWA                   -->
+      <!-- ========================================================= -->
+      <section id="tab-guru" class="tab-panel hidden space-y-8">
+        <!-- Header Panel Guru -->
+        <div class="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white rounded-3xl p-6 sm:p-7 shadow-soft">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/20">Panel Kontrol &amp; Evaluasi Guru BK</span>
+              <h1 class="font-display text-2xl sm:text-3xl font-bold mt-1">Rekap Lengkap Aktivitas, Perasaan &amp; Skor Siswa</h1>
+              <p class="text-amber-50 text-xs sm:text-sm max-w-2xl">
+                Memantau identitas, perasaan/emosi harian, kehadiran LMS &amp; Zoom, progres materi TPACK, hasil diskusi, project, uraian evaluasi, serta 4 skor siswa secara menyeluruh.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <a id="guru-btn-open-sheet" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-2xl bg-white text-amber-800 hover:bg-amber-50 text-xs sm:text-sm font-bold transition shadow-sm">
+                📊 Buka Google Spreadsheet ↗
+              </a>
+              <button onclick="exportRekapCSV()" class="px-4 py-2.5 rounded-2xl bg-slate-900/30 hover:bg-slate-900/45 text-white border border-white/30 text-xs sm:text-sm font-bold transition">
+                ⬇️ Unduh Rekap Lengkap (.CSV)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ringkasan Statistik Kelas -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+            <span class="text-xs font-bold uppercase text-indigo-600">Total Siswa Hadir</span>
+            <div id="guru-stat-students" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0 Siswa</div>
+            <p id="guru-stat-zoom" class="text-xs text-slate-500 mt-0.5">0 Hadir Zoom Meeting</p>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+            <span class="text-xs font-bold uppercase text-sky-600">Partisipasi Diskusi</span>
+            <div id="guru-stat-discussions" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0 Kiriman</div>
+            <p class="text-xs text-slate-500 mt-0.5">Pendapat asli di forum</p>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+            <span class="text-xs font-bold uppercase text-emerald-600">Materi TPACK Terbuka</span>
+            <div id="guru-stat-unlocked" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">4 / 4 Modul</div>
+            <p class="text-xs text-slate-500 mt-0.5">Dapat diakses siswa</p>
+          </div>
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card">
+            <span class="text-xs font-bold uppercase text-amber-600">Rata-rata Nilai Kelas</span>
+            <div id="guru-stat-avg" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</div>
+            <p class="text-xs text-slate-500 mt-0.5">Gabungan 4 komponen nilai</p>
+          </div>
+        </div>
+
+        <!-- TABEL REKAP LENGKAP SISWA (PERASAAN, KEHADIRAN, DISKUSI, PROGRES & 4 SKOR) -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl font-bold text-slate-900">Tabel Rekap Komprehensif Siswa</h2>
+              <p class="text-xs text-slate-500">Mencakup Perasaan/Emosi, Kehadiran LMS &amp; Zoom, Progres Materi, Ringkasan Diskusi, serta 4 Nilai yang dapat diedit guru.</p>
+            </div>
+            <button onclick="syncAllStudentsToSheet()" class="px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm self-start sm:self-auto">
+              🔄 Sinkronkan Semua ke Google Script
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-600 bg-slate-50">
+                  <th class="py-3 px-3 font-bold">Identitas Siswa</th>
+                  <th class="py-3 px-3 font-bold">Perasaan / Emosi</th>
+                  <th class="py-3 px-3 font-bold">Kehadiran</th>
+                  <th class="py-3 px-3 font-bold">Progres &amp; Diskusi</th>
+                  <th class="py-3 px-2 font-bold text-center">Diskusi</th>
+                  <th class="py-3 px-2 font-bold text-center">Kuis</th>
+                  <th class="py-3 px-2 font-bold text-center">Project</th>
+                  <th class="py-3 px-2 font-bold text-center">Evaluasi</th>
+                  <th class="py-3 px-2 font-bold text-center">Rata2</th>
+                  <th class="py-3 px-3 font-bold text-right">Portofolio &amp; Sync</th>
+                </tr>
+              </thead>
+              <tbody id="guru-rekap-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- KONTROL BUKA/TUTUP & EDIT MATERI TPACK OLEH GURU -->
+        <div class="bg-white rounded-3xl p-6 border border-amber-200/80 shadow-card space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Manajemen Konten TPACK (David Merrill)</span>
+              <h2 class="font-display text-xl font-bold text-slate-900">Buka/Kunci &amp; Edit Materi TPACK</h2>
+              <p class="text-xs text-slate-500">Guru dapat membuka materi yang dikunci, mengedit subtopik, tipe pengetahuan, teknologi, pedagogi, serta tautan materi maupun tugas.</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="setAllModulesLock(false)" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">🔓 Buka Semua</button>
+              <button type="button" onclick="setAllModulesLock(true)" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">🔒 Kunci Semua</button>
+            </div>
+          </div>
+          <div id="guru-tpack-manager-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- PENGATURAN KONEKSI GOOGLE APPS SCRIPT & ZOOM -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-4">
+            <h2 class="font-display text-lg font-bold text-slate-900">1. Koneksi Google Apps Script &amp; Zoom</h2>
+            <form onsubmit="saveTeacherConfig(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">URL Google Spreadsheet Guru</label>
+                <input id="cfg-sheet-url" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs outline-none focus:border-amber-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">URL Web App Google Apps Script (`doPost`)</label>
+                <input id="cfg-script-url" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs outline-none focus:border-amber-500" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Link Zoom Meeting</label>
+                  <input id="cfg-link-zoom" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">PIN Login Guru</label>
+                  <input id="cfg-teacher-pin" type="text" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs outline-none focus:border-amber-500" />
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                💾 Simpan Pengaturan Guru &amp; Spreadsheet
+              </button>
+            </form>
+          </div>
+
+          <!-- Kode Google Apps Script Lengkap -->
+          <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-card space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-lg font-bold text-slate-900">2. Kode Google Apps Script (`doPost`)</h2>
+              <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100">📋 Salin Kode</button>
+            </div>
+            <p class="text-xs text-slate-500">Salin ke Google Spreadsheet &gt; <em>Extensions</em> &gt; <em>Apps Script</em> agar semua kolom (Perasaan, Kehadiran, Progres, Diskusi, Kuis, Project, Evaluasi) otomatis tersimpan.</p>
+            <pre id="apps-script-snippet" class="p-3 rounded-2xl bg-slate-900 text-emerald-300 text-[11px] overflow-x-auto leading-relaxed max-h-56">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Waktu Update", "Nama Siswa", "Kelas", "No Absen",
+      "Perasaan Terkini", "Riwayat Perasaan",
+      "Kehadiran LMS", "Kehadiran Zoom",
+      "Progres Materi", "Status Tugas Media",
+      "Jumlah Diskusi", "Hasil Diskusi Lengkap",
+      "Skor Diskusi", "Skor Kuis", "Skor Project", "Skor Evaluasi",
+      "Rata-rata", "Judul & Link Project", "Jawaban Uraian Evaluasi"
+    ]);
+  }
+  var d = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    d.updatedAt || new Date().toLocaleString("id-ID"),
+    d.studentName, d.studentClass, d.studentAbsen,
+    d.currentMood || "-", d.moodHistory || "-",
+    d.lmsAttendance || "Hadir", d.zoomAttendance || "Belum Hadir",
+    d.progressSummary || "0% (0/4)", d.mediaTaskSummary || "-",
+    d.discussionCount || 0, d.discussionTexts || "-",
+    d.skorDiskusi, d.skorKuis, d.skorProject, d.skorEvaluasi,
+    d.rataRata, d.projectSummary || "-", d.uraianSummary || "-"
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- FOOTER KONTAK RUANGEMOSI                                  -->
+    <!-- ========================================================= -->
+    <footer class="bg-white border-t border-slate-200/80 py-6 mt-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🌈</span>
+              <span class="font-display text-base font-bold text-slate-900">RuangEmosi VIII</span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Ruang aman edukasi kesehatan mental &amp; regulasi emosi remaja SMP • Layanan Bimbingan &amp; Konseling.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
+            <a href="mailto:halo@ruangemosi.id" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition">
+              <span>✉️</span>
+              <span>halo@ruangemosi.id</span>
+            </a>
+            <a href="https://www.tiktok.com/@ruangemosi.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition">
+              <span>🎵</span>
+              <span>TikTok: @ruangemosi.id</span>
+            </a>
+            <a href="https://www.instagram.com/ruangemosi.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-700 font-semibold transition">
+              <span>📸</span>
+              <span>Instagram: @ruangemosi.id</span>
+            </a>
+            <a href="https://www.youtube.com/@RuangEmosiBK" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold transition">
+              <span>▶️</span>
+              <span>YouTube: RuangEmosi BK</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400">
+          <p>© 2026 RuangEmosi VIII • Tim Bimbingan &amp; Konseling SMP</p>
+          <p>Butuh teman bercerita? Hubungi Guru BK melalui email resmi atau layanan konseling sekolah.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL PRATINJAU MEDIA -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-slate-50">
+        <div class="min-w-0">
+          <h3 id="preview-modal-title" class="font-display text-lg font-bold text-slate-900 truncate">Pratinjau Media</h3>
+          <p class="text-[11px] text-emerald-700 font-semibold">✅ Modul otomatis tertandai Selesai saat dibuka</p>
+        </div>
+        <button onclick="closePreviewModal()" class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-rose-100 hover:text-rose-600 font-bold text-sm">✕</button>
+      </div>
+      <div class="h-[68vh] bg-slate-100">
+        <iframe id="preview-modal-iframe" src="" class="w-full h-full" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT MATERI TPACK OLEH GURU -->
+  <div id="edit-tpack-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase text-amber-600">Editor Konten TPACK Guru</span>
+          <h3 class="font-display text-xl font-bold text-slate-900">Edit Subtopik &amp; Tautan Materi</h3>
+        </div>
+        <button type="button" onclick="closeEditTpackModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs">✕</button>
+      </div>
+      <form onsubmit="saveEditedTpackModule(event)" class="space-y-3 text-xs sm:text-sm">
+        <input type="hidden" id="edit-mod-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Subtopik / Judul Materi *</label>
+          <input id="edit-mod-subtopic" type="text" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 outline-none focus:border-amber-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tipe Pengetahuan (Merrill) *</label>
+            <input id="edit-mod-knowledge" type="text" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Teknologi &amp; Media *</label>
+            <input id="edit-mod-tech" type="text" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 outline-none focus:border-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Strategi Pedagogi *</label>
+          <input id="edit-mod-pedagogy" type="text" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Materi Utama (URL) *</label>
+          <input id="edit-mod-url" type="url" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 outline-none focus:border-amber-500" />
+        </div>
+        <div id="edit-mod-task-wrapper">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tautan Tugas Terhubung (Video / Game) *</label>
+          <input id="edit-mod-task-url" type="url" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 outline-none focus:border-amber-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Deskripsi Materi *</label>
+          <textarea id="edit-mod-desc" rows="2" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2 outline-none focus:border-amber-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditTpackModal()" class="px-4 py-2 rounded-2xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm">💾 Simpan Perubahan Materi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PORTOFOLIO & REKAP DETAIL LENGKAP SISWA (KHUSUS GURU) -->
+  <div id="guru-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-bold uppercase text-amber-600">Portofolio &amp; Aktivitas Lengkap Siswa</span>
+          <h3 id="detail-modal-student-title" class="font-display text-xl font-bold text-slate-900">Detail Hasil Belajar Siswa</h3>
+          <p id="detail-modal-student-meta" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="closeGuruDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs">✕</button>
+      </div>
+      <div id="detail-modal-body" class="space-y-4 text-xs sm:text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC                                          -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'ruang_emosi_viii_tpack_full_v3';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxNjZoxV8pM2CjH0UbgoMWgoF-KmECn92TzMZ4NC3Mb_0Dp4EM9n8-s2QWtNcEtp5ezBQ/exec';
+
+    const DEFAULT_TPACK_MODULES = [
+      {
+        id: 'tpack-1',
+        no: 1,
+        subtopic: 'Pengertian dan jenis-jenis emosi',
+        knowledgeType: 'Fakta',
+        techCategory: 'Teks',
+        techMedia: 'E-Book Interaktif / Materi Bacaan',
+        pedagogy: 'Diskusi dan tanya jawab',
+        emoji: '📘',
+        accentBg: 'bg-purple-50',
+        accentText: 'text-purple-700',
+        btnBg: 'bg-purple-600 hover:bg-purple-700',
+        url: 'https://ghostbby.github.io/EBOOK-INTERAKTIF/',
+        taskLabel: '',
+        taskUrl: '',
+        description: 'Memahami definisi emosi, ragam emosi dasar manusia, serta fungsi emosi sebagai sinyal alami diri.',
+        locked: false
+      },
+      {
+        id: 'tpack-2',
+        no: 2,
+        subtopic: 'Mengenali emosi diri dan penyebab munculnya emosi',
+        knowledgeType: 'Konsep',
+        techCategory: 'Visual',
+        techMedia: 'Infografis Interaktif / Slide Presentasi',
+        pedagogy: 'Eksplorasi mandiri, refleksi diri, dan diskusi',
+        emoji: '📊',
+        accentBg: 'bg-sky-50',
+        accentText: 'text-sky-700',
+        btnBg: 'bg-sky-600 hover:bg-sky-700',
+        url: 'https://ghostbby.github.io/INFOGRAFIS-INTERAKTIF/',
+        taskLabel: '',
+        taskUrl: '',
+        description: 'Mengeksplorasi pemicu munculnya emosi remaja dan melakukan cermin diri terhadap reaksi emosional.',
+        locked: false
+      },
+      {
+        id: 'tpack-3',
+        no: 3,
+        subtopic: 'Prinsip-prinsip mengelola emosi secara sehat',
+        knowledgeType: 'Prinsip / Dalil',
+        techCategory: 'Simulasi',
+        techMedia: 'Game Simulasi Interaktif',
+        pedagogy: 'Studi kasus dan diskusi',
+        emoji: '🎮',
+        accentBg: 'bg-emerald-50',
+        accentText: 'text-emerald-700',
+        btnBg: 'bg-emerald-600 hover:bg-emerald-700',
+        url: 'https://ghostbby.github.io/WEB-GAME-SIMULASI-NEW/',
+        taskLabel: 'Buka Tugas Game',
+        taskUrl: 'https://ghostbby.github.io/simulasi-interaktif-tugas/',
+        description: 'Mempraktikkan prinsip pengelolaan emosi melalui studi kasus interaktif dan menyelesaikan misi tugas game.',
+        locked: false
+      },
+      {
+        id: 'tpack-4',
+        no: 4,
+        subtopic: 'Langkah-langkah mengendalikan emosi dalam kehidupan sehari-hari',
+        knowledgeType: 'Prosedural',
+        techCategory: 'Video / Animasi',
+        techMedia: 'Video Animasi Berbasis AI',
+        pedagogy: 'Demonstrasi dan praktik',
+        emoji: '🎬',
+        accentBg: 'bg-rose-50',
+        accentText: 'text-rose-700',
+        btnBg: 'bg-rose-600 hover:bg-rose-700',
+        url: 'https://youtu.be/MY5Ar9YfheY?si=tDMKwQ6jA8ptMIg0',
+        taskLabel: 'Buka Tugas Video Animasi',
+        taskUrl: 'https://ghostbby.github.io/INFOGRAFIS-INTERAKTIF/',
+        description: 'Menyaksikan demonstrasi 5 langkah pengendalian emosi melalui video animasi dan mengerjakan tugas analisis video.',
+        locked: false
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      session: null,
+      teacherConfig: {
+        pin: '1234',
+        spreadsheetUrl: 'https://docs.google.com/spreadsheets/',
+        appsScriptUrl: DEFAULT_SCRIPT_URL,
+        zoomUrl: 'https://zoom.us/'
+      },
+      tpackModules: structuredClone(DEFAULT_TPACK_MODULES),
+      // Forum diskusi dikosongkan pada awalnya (tidak ada dummy/AI post)
+      discussions: [],
+      students: {}
+    };
+
+    let lmsState = loadState();
+    let breathTimer = null;
+    let breathRunning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          teacherConfig: { ...DEFAULT_STATE.teacherConfig, ...(parsed.teacherConfig || {}) },
+          tpackModules: Array.isArray(parsed.tpackModules) && parsed.tpackModules.length === 4
+            ? parsed.tpackModules
+            : structuredClone(DEFAULT_TPACK_MODULES),
+          discussions: Array.isArray(parsed.discussions) ? parsed.discussions : []
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lmsState));
+      } catch (e) {}
+    }
+
+    function escapeHTML(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold pointer-events-auto transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    // --- LOGIN & LOGOUT ---
+    function switchLoginTab(role) {
+      const isSiswa = role === 'siswa';
+      document.getElementById('form-login-siswa').classList.toggle('hidden', !isSiswa);
+      document.getElementById('form-login-guru').classList.toggle('hidden', isSiswa);
+
+      document.getElementById('login-tab-siswa').className = isSiswa
+        ? 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-indigo-700';
+
+      document.getElementById('login-tab-guru').className = !isSiswa
+        ? 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition bg-amber-600 text-white shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-amber-700';
+    }
+
+    function handleStudentLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById('login-stu-name').value.trim();
+      const classLabel = document.getElementById('login-stu-class').value.trim();
+      const absen = document.getElementById('login-stu-absen').value.trim();
+      if (!name || !classLabel) return;
+
+      const nowStr = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const key = `${name.toLowerCase()}_${classLabel.toLowerCase()}_${absen.toLowerCase()}`;
+
+      if (!lmsState.students[key]) {
+        lmsState.students[key] = {
+          id: key,
+          name,
+          classLabel,
+          absen,
+          firstLoginAt: nowStr,
+          lmsAttendance: `Hadir (${nowStr})`,
+          completedModules: [],
+          openedTasks: [],
+          moodToday: null,
+          moodHistory: [],
+          skorDiskusi: 0,
+          skorKuis: 0,
+          skorProject: 0,
+          skorEvaluasi: 0,
+          zoomAttended: false,
+          zoomAttendedAt: '',
+          discussionCount: 0,
+          discussionPosts: [],
+          projectSubmission: null,
+          evaluasiSubmission: null,
+          updatedAt: nowStr
+        };
+      } else {
+        lmsState.students[key].updatedAt = nowStr;
+        if (!lmsState.students[key].lmsAttendance) {
+          lmsState.students[key].lmsAttendance = `Hadir (${nowStr})`;
+        }
+      }
+
+      lmsState.session = { role: 'siswa', studentId: key };
+      saveState();
+      renderApp();
+      switchTab('beranda');
+      syncStudentScoreToAppsScript(lmsState.students[key], 'KEHADIRAN_LOGIN_SISWA');
+      showToast(`Selamat datang, ${name}! Kehadiranmu tercatat otomatis.`, 'success');
+    }
+
+    function handleTeacherLogin(e) {
+      e.preventDefault();
+      const teacherName = document.getElementById('login-teacher-name').value.trim() || 'Guru BK';
+      const pin = document.getElementById('login-teacher-pin').value.trim();
+      if (pin !== String(lmsState.teacherConfig.pin)) {
+        showToast('PIN Guru tidak sesuai!', 'error');
+        return;
+      }
+      lmsState.session = { role: 'guru', teacherName };
+      saveState();
+      renderApp();
+      switchTab('guru');
+      showToast(`Login berhasil sebagai ${teacherName}.`, 'success');
+    }
+
+    function logoutLMS() {
+      lmsState.session = null;
+      saveState();
+      renderApp();
+      showToast('Anda telah keluar dari sesi LMS.', 'info');
+    }
+
+    function getActiveStudent() {
+      if (!lmsState.session || lmsState.session.role !== 'siswa') return null;
+      const stu = lmsState.students[lmsState.session.studentId] || null;
+      if (stu) {
+        if (!Array.isArray(stu.moodHistory)) stu.moodHistory = [];
+        if (!Array.isArray(stu.discussionPosts)) stu.discussionPosts = [];
+        if (!Array.isArray(stu.completedModules)) stu.completedModules = [];
+        if (!Array.isArray(stu.openedTasks)) stu.openedTasks = [];
+      }
+      return stu;
+    }
+
+    // --- NAVIGASI TAB ---
+    function switchTab(tabName) {
+      if (tabName === 'guru' && (!lmsState.session || lmsState.session.role !== 'guru')) {
+        showToast('Akses ditolak. Halaman ini khusus Guru.', 'error');
+        return;
+      }
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        if (btn.dataset.tab === 'guru') {
+          btn.className = active
+            ? 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-amber-600 text-white shadow-sm'
+            : 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100';
+        } else {
+          btn.className = active
+            ? 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-indigo-600 text-white shadow-sm'
+            : 'nav-tab flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- RENDER UTAMA ---
+    function renderApp() {
+      const gateway = document.getElementById('login-gateway');
+      const shell = document.getElementById('lms-app-shell');
+
+      if (!lmsState.session) {
+        gateway.classList.remove('hidden');
+        shell.classList.add('hidden');
+        return;
+      }
+
+      gateway.classList.add('hidden');
+      shell.classList.remove('hidden');
+
+      const isGuru = lmsState.session.role === 'guru';
+      const roleBadge = document.getElementById('role-badge');
+      const tabGuru = document.getElementById('nav-tab-guru');
+
+      if (isGuru) {
+        roleBadge.textContent = 'Panel Guru';
+        roleBadge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800';
+        document.getElementById('header-avatar').textContent = '👩‍🏫';
+        document.getElementById('header-user-name').textContent = lmsState.session.teacherName;
+        document.getElementById('header-user-meta').textContent = 'Administrator & Penilai';
+        tabGuru.classList.remove('hidden');
+        document.getElementById('beranda-greeting-heading').textContent = `Selamat Datang, ${lmsState.session.teacherName}! 👩‍🏫`;
+      } else {
+        const stu = getActiveStudent();
+        roleBadge.textContent = 'Siswa Aktif';
+        roleBadge.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700';
+        document.getElementById('header-avatar').textContent = '🎓';
+        document.getElementById('header-user-name').textContent = stu.name;
+        document.getElementById('header-user-meta').textContent = `Kelas ${stu.classLabel} • Absen ${stu.absen}`;
+        tabGuru.classList.add('hidden');
+        document.getElementById('beranda-greeting-heading').textContent = `Halo, ${stu.name}! Selamat Datang di RuangEmosi VIII 🌈`;
+      }
+
+      renderStudentOverviewUI();
+      renderTpackModulesUI();
+      renderDiscussionsUI();
+      renderGuruDashboardUI();
+    }
+
+    // --- MOOD CHECK-IN SISWA ---
+    function recordStudentMood(label, emoji, note) {
+      const stu = getActiveStudent();
+      if (!stu) {
+        showToast('Fitur cek emosi digunakan oleh siswa.', 'info');
+        return;
+      }
+      const now = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const moodEntry = { label, emoji, note, time: now };
+      stu.moodToday = moodEntry;
+      stu.moodHistory.unshift(moodEntry);
+      stu.updatedAt = now;
+      saveState();
+      renderStudentOverviewUI();
+      syncStudentScoreToAppsScript(stu, 'CEK_PERASAAN_SISWA');
+      showToast(`Perasaan hari ini dicatat & terkirim ke rekap guru: ${emoji} ${label}`, 'success');
+    }
+
+    function renderStudentOverviewUI() {
+      const stu = getActiveStudent();
+      const overviewSec = document.getElementById('student-overview-section');
+      const moodWidget = document.getElementById('student-mood-widget');
+
+      if (!stu) {
+        overviewSec.classList.add('hidden');
+        moodWidget.classList.add('hidden');
+        return;
+      }
+
+      overviewSec.classList.remove('hidden');
+      moodWidget.classList.remove('hidden');
+
+      if (stu.moodToday) {
+        document.getElementById('beranda-mood-time').textContent = stu.moodToday.time;
+        document.getElementById('beranda-current-mood').innerHTML = `
+          <span class="text-3xl">${escapeHTML(stu.moodToday.emoji)}</span>
+          <div>
+            <div class="font-bold text-sm">Perasaan: ${escapeHTML(stu.moodToday.label)}</div>
+            <div class="text-xs text-indigo-100">${escapeHTML(stu.moodToday.note)}</div>
+          </div>
+        `;
+      } else {
+        document.getElementById('beranda-mood-time').textContent = 'Belum dicatat';
+        document.getElementById('beranda-current-mood').innerHTML = `
+          <span class="text-3xl">🙂</span>
+          <div>
+            <div class="font-bold text-sm">Pilih Kondisi Hatimu</div>
+            <div class="text-xs text-indigo-100">Tercatat otomatis di rekap guru</div>
+          </div>
+        `;
+      }
+
+      const totalMods = lmsState.tpackModules.length;
+      const doneCount = lmsState.tpackModules.filter(m => stu.completedModules.includes(m.id)).length;
+      const pct = Math.round((doneCount / totalMods) * 100);
+
+      document.getElementById('student-progress-heading').textContent = `${pct}% Materi TPACK Terbuka (${doneCount}/${totalMods} Modul)`;
+      document.getElementById('student-progress-pct').textContent = `${pct}%`;
+      document.getElementById('student-progress-bar').style.width = `${pct}%`;
+      document.getElementById('materi-badge-summary').textContent = `${doneCount} / ${totalMods} Modul Dibuka`;
+
+      document.getElementById('card-score-diskusi').textContent = stu.skorDiskusi;
+      document.getElementById('card-status-diskusi').textContent = stu.discussionCount > 0 ? `${stu.discussionCount} kiriman diskusi` : 'Belum berpartisipasi';
+
+      document.getElementById('card-score-kuis').textContent = stu.skorKuis;
+      document.getElementById('card-status-kuis').textContent = stu.skorKuis > 0 ? 'Kuis selesai dikerjakan' : 'Belum dikerjakan';
+
+      document.getElementById('card-score-project').textContent = stu.skorProject;
+      document.getElementById('card-status-project').textContent = stu.projectSubmission ? 'Project terkumpul' : 'Belum dikumpulkan';
+
+      document.getElementById('card-score-evaluasi').textContent = stu.skorEvaluasi;
+      document.getElementById('card-status-evaluasi').textContent = stu.evaluasiSubmission ? 'Evaluasi selesai' : 'Belum mengikuti tes';
+
+      document.getElementById('act-badge-diskusi').textContent = `Skor: ${stu.skorDiskusi}`;
+      document.getElementById('act-badge-kuis').textContent = `Skor Kuis: ${stu.skorKuis}`;
+      document.getElementById('act-badge-project').textContent = `Skor Project: ${stu.skorProject}`;
+      document.getElementById('eval-header-score').textContent = `${stu.skorEvaluasi} / 100`;
+      document.getElementById('zoom-attendance-badge').textContent = stu.zoomAttended ? '✅ Hadir Zoom' : 'Belum Hadir';
+      document.getElementById('zoom-join-link').href = lmsState.teacherConfig.zoomUrl;
+
+      if (stu.projectSubmission) {
+        document.getElementById('project-submission-status').innerHTML = `✅ <strong>Terkumpul:</strong> ${escapeHTML(stu.projectSubmission.title)} (<a href="${escapeHTML(stu.projectSubmission.link)}" target="_blank" class="text-emerald-700 underline">Lihat Karya</a>)`;
+      }
+    }
+
+    // --- MATERI TPACK & PROGRES OTOMATIS ---
+    function renderTpackModulesUI() {
+      const isGuru = lmsState.session && lmsState.session.role === 'guru';
+      const stu = getActiveStudent();
+      const grid = document.getElementById('tpack-modules-grid');
+
+      grid.innerHTML = lmsState.tpackModules.map(mod => {
+        const isLockedForStudent = mod.locked && !isGuru;
+        const isCompleted = stu ? stu.completedModules.includes(mod.id) : false;
+        const isTaskOpened = stu ? stu.openedTasks.includes(mod.id) : false;
+
+        return `
+          <article class="bg-white rounded-3xl p-6 border ${isLockedForStudent ? 'border-slate-200 bg-slate-50/70' : 'border-slate-200/80'} shadow-card flex flex-col justify-between gap-5">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl ${isLockedForStudent ? 'bg-slate-200 text-slate-500' : `${mod.accentBg} ${mod.accentText}`} flex items-center justify-center text-2xl shrink-0">
+                    ${isLockedForStudent ? '🔒' : mod.emoji}
+                  </div>
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider ${mod.accentText}">Subtopik ${mod.no} • Pengetahuan ${escapeHTML(mod.knowledgeType)}</span>
+                    <h2 class="font-display text-lg sm:text-xl font-bold ${isLockedForStudent ? 'text-slate-500' : 'text-slate-900'} leading-snug">${escapeHTML(mod.subtopic)}</h2>
+                  </div>
+                </div>
+                ${isLockedForStudent
+                  ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 shrink-0">🔒 Dikunci Guru</span>`
+                  : (isCompleted
+                      ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 shrink-0">✅ Selesai</span>`
+                      : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">⏳ Belum Dibuka</span>`)
+                }
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-2xl border border-slate-200/70">
+                <div><span class="text-slate-400 font-semibold">Teknologi (${escapeHTML(mod.techCategory)}):</span><br/><strong class="text-slate-800">${escapeHTML(mod.techMedia)}</strong></div>
+                <div><span class="text-slate-400 font-semibold">Strategi Pedagogi:</span><br/><strong class="text-slate-800">${escapeHTML(mod.pedagogy)}</strong></div>
+              </div>
+
+              <p class="text-xs sm:text-sm ${isLockedForStudent ? 'text-slate-400' : 'text-slate-600'} leading-relaxed">${escapeHTML(mod.description)}</p>
+            </div>
+
+            <div class="space-y-2.5 pt-3 border-t border-slate-100">
+              ${isLockedForStudent ? `
+                <button type="button" onclick="showToast('Materi ini sedang dikunci oleh guru. Tunggu guru membukanya ya!', 'error')" class="w-full py-2.5 px-4 rounded-2xl bg-slate-200 text-slate-500 text-xs font-bold cursor-not-allowed">
+                  🔒 Materi Ditutup Sementara oleh Guru
+                </button>
+              ` : `
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="openTpackMaterial('${mod.id}', true)" class="flex-1 min-w-[135px] py-2.5 px-3.5 rounded-2xl ${mod.btnBg} text-white text-xs font-bold transition shadow-sm">
+                    👁️ Buka Materi (Embed)
+                  </button>
+                  <a href="${escapeHTML(mod.url)}" target="_blank" rel="noopener noreferrer" onclick="recordModuleOpened('${mod.id}')" class="py-2.5 px-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+                    ↗ Tab Baru
+                  </a>
+                </div>
+                ${mod.taskUrl ? `
+                  <div class="flex items-center justify-between gap-2 pt-1">
+                    <a href="${escapeHTML(mod.taskUrl)}" target="_blank" rel="noopener noreferrer" onclick="recordModuleTaskOpened('${mod.id}')" class="flex-1 text-center py-2.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm">
+                      📝 ${escapeHTML(mod.taskLabel || 'Buka Tugas Media')} ↗
+                    </a>
+                    ${isTaskOpened ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 text-[11px] font-bold">Tugas Dibuka ✓</span>` : ''}
+                  </div>
+                ` : ''}
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function getYoutubeEmbedUrl(url) {
+      if (url.includes('youtu.be/')) {
+        const id = url.split('youtu.be/')[1].split('?')[0];
+        return `https://www.youtube.com/embed/${id}`;
+      }
+      if (url.includes('watch?v=')) {
+        const id = url.split('watch?v=')[1].split('&')[0];
+        return `https://www.youtube.com/embed/${id}`;
+      }
+      return url;
+    }
+
+    function openTpackMaterial(modId) {
+      const mod = lmsState.tpackModules.find(m => m.id === modId);
+      const isGuru = lmsState.session && lmsState.session.role === 'guru';
+      if (!mod) return;
+      if (mod.locked && !isGuru) {
+        showToast('Materi ini sedang dikunci oleh guru!', 'error');
+        return;
+      }
+
+      recordModuleOpened(modId);
+
+      const embedUrl = mod.url.includes('youtu') ? getYoutubeEmbedUrl(mod.url) : mod.url;
+      document.getElementById('preview-modal-title').textContent = `${mod.techMedia}: ${mod.subtopic}`;
+      document.getElementById('preview-modal-iframe').src = embedUrl;
+      const modal = document.getElementById('preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function recordModuleOpened(modId) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      if (!stu.completedModules.includes(modId)) {
+        stu.completedModules.push(modId);
+        stu.updatedAt = new Date().toLocaleString('id-ID');
+        saveState();
+        renderStudentOverviewUI();
+        renderTpackModulesUI();
+        syncStudentScoreToAppsScript(stu, 'PROGRES_MATERI_TERBUKA');
+        showToast('Materi terbuka! Progres belajarmu otomatis tercatat Selesai.', 'success');
+      }
+    }
+
+    function recordModuleTaskOpened(modId) {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      recordModuleOpened(modId);
+      if (!stu.openedTasks.includes(modId)) {
+        stu.openedTasks.push(modId);
+        stu.updatedAt = new Date().toLocaleString('id-ID');
+        saveState();
+        renderTpackModulesUI();
+        syncStudentScoreToAppsScript(stu, 'TUGAS_MEDIA_DIBUKA');
+      }
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal-iframe').src = '';
+      const modal = document.getElementById('preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // --- FORUM DISKUSI (KOSONG AWAL, HANYA KIRIMAN ASLI) ---
+    function submitDiscussionPost(e) {
+      e.preventDefault();
+      const input = document.getElementById('diskusi-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const isGuru = lmsState.session.role === 'guru';
+      const stu = getActiveStudent();
+      const author = isGuru ? lmsState.session.teacherName : `${stu.name} (${stu.classLabel})`;
+      const timeStr = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+      lmsState.discussions.unshift({
+        id: `disc-${Date.now()}`,
+        studentId: stu ? stu.id : 'guru',
+        author,
+        role: isGuru ? 'Guru' : 'Siswa',
+        time: timeStr,
+        text
+      });
+
+      if (stu) {
+        stu.discussionCount += 1;
+        stu.discussionPosts.push({ time: timeStr, text });
+        stu.skorDiskusi = Math.min(100, Math.max(stu.skorDiskusi, 85 + (stu.discussionCount - 1) * 5));
+        stu.updatedAt = timeStr;
+        syncStudentScoreToAppsScript(stu, 'DISKUSI_SISWA');
+      }
+
+      input.value = '';
+      saveState();
+      renderDiscussionsUI();
+      renderStudentOverviewUI();
+      showToast('Pendapat diskusi terkirim & tersimpan ke rekap guru!', 'success');
+    }
+
+    function renderDiscussionsUI() {
+      const list = document.getElementById('diskusi-feed-list');
+      if (!lmsState.discussions.length) {
+        list.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-5 text-center text-xs text-slate-400">
+            Forum diskusi masih kosong. Jadilah yang pertama menulis pendapatmu di atas!
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = lmsState.discussions.map(d => `
+        <div class="p-3 rounded-2xl ${d.role === 'Guru' ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-200/80'} space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold ${d.role === 'Guru' ? 'text-amber-800' : 'text-indigo-700'}">${escapeHTML(d.author)}</span>
+            <span class="text-slate-400">${escapeHTML(d.time)}</span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">${escapeHTML(d.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    // --- ZOOM, KUIS, PROJECT, EVALUASI ---
+    function markZoomAttended() {
+      const stu = getActiveStudent();
+      if (!stu) return;
+      const nowStr = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      stu.zoomAttended = true;
+      stu.zoomAttendedAt = nowStr;
+      stu.updatedAt = nowStr;
+      saveState();
+      renderStudentOverviewUI();
+      syncStudentScoreToAppsScript(stu, 'KEHADIRAN_ZOOM');
+      showToast('Kehadiran Zoom Meeting tercatat & dikirim ke rekap guru!', 'success');
+    }
+
+    function submitQuizActivity(e) {
+      e.preventDefault();
+      const stu = getActiveStudent();
+      if (!stu) {
+        showToast('Login sebagai siswa untuk mengerjakan kuis.', 'info');
+        return;
+      }
+      const q1 = Number(document.querySelector('input[name="q_kuis_1"]:checked')?.value || 0);
+      const q2 = Number(document.querySelector('input[name="q_kuis_2"]:checked')?.value || 0);
+      const q3 = Number(document.querySelector('input[name="q_kuis_3"]:checked')?.value || 0);
+      const q4 = Number(document.querySelector('input[name="q_kuis_4"]:checked')?.value || 0);
+
+      stu.skorKuis = q1 + q2 + q3 + q4;
+      stu.updatedAt = new Date().toLocaleString('id-ID');
+      saveState();
+      renderStudentOverviewUI();
+      syncStudentScoreToAppsScript(stu, 'KUIS_INTERAKTIF');
+      showToast(`Kuis selesai! Skor Kuis kamu: ${stu.skorKuis}/100 (Terkirim ke Guru).`, 'success');
+    }
+
+    function submitProjectWork(e) {
+      e.preventDefault();
+      const stu = getActiveStudent();
+      if (!stu) {
+        showToast('Login sebagai siswa untuk mengumpulkan project.', 'info');
+        return;
+      }
+      const title = document.getElementById('project-title').value.trim();
+      const link = document.getElementById('project-link').value.trim();
+      const desc = document.getElementById('project-desc').value.trim();
+
+      stu.projectSubmission = { title, link, desc, submittedAt: new Date().toLocaleString('id-ID') };
+      if (stu.skorProject === 0) stu.skorProject = 85;
+      stu.updatedAt = new Date().toLocaleString('id-ID');
+
+      saveState();
+      renderStudentOverviewUI();
+      syncStudentScoreToAppsScript(stu, 'PROJECT_SISWA');
+      showToast('Project berhasil dikumpulkan & tersimpan ke Spreadsheet Guru!', 'success');
+    }
+
+    function submitEvaluasiAkhir(e) {
+      e.preventDefault();
+      const stu = getActiveStudent();
+      if (!stu) {
+        showToast('Login sebagai siswa untuk mengerjakan evaluasi.', 'info');
+        return;
+      }
+
+      const pg1 = Number(document.querySelector('input[name="eval_pg_1"]:checked')?.value || 0);
+      const pg2 = Number(document.querySelector('input[name="eval_pg_2"]:checked')?.value || 0);
+      const pg3 = Number(document.querySelector('input[name="eval_pg_3"]:checked')?.value || 0);
+      const pg4 = Number(document.querySelector('input[name="eval_pg_4"]:checked')?.value || 0);
+      const skorPG = pg1 + pg2 + pg3 + pg4;
+
+      const u1 = document.getElementById('eval-uraian-1').value.trim();
+      const u2 = document.getElementById('eval-uraian-2').value.trim();
+
+      const skorU1 = u1.length >= 40 ? 20 : (u1.length >= 15 ? 15 : 10);
+      const skorU2 = u2.length >= 25 ? 20 : (u2.length >= 10 ? 15 : 10);
+      const totalEval = skorPG + skorU1 + skorU2;
+
+      stu.skorEvaluasi = totalEval;
+      stu.evaluasiSubmission = {
+        skorPG,
+        skorUraian: skorU1 + skorU2,
+        uraian1: u1,
+        uraian2: u2,
+        submittedAt: new Date().toLocaleString('id-ID')
+      };
+      stu.updatedAt = new Date().toLocaleString('id-ID');
+
+      saveState();
+      renderStudentOverviewUI();
+      syncStudentScoreToAppsScript(stu, 'EVALUASI_AKHIR');
+      showToast(`Evaluasi selesai! Skor Evaluasi: ${totalEval}/100 & tersinkron ke Spreadsheet Guru.`, 'success');
+    }
+
+    // --- HELPER RINGKASAN DATA SISWA UNTUK REKAP & APPS SCRIPT ---
+    function buildStudentSummaryData(stu) {
+      const totalMods = lmsState.tpackModules.length;
+      const completedTitles = lmsState.tpackModules
+        .filter(m => stu.completedModules.includes(m.id))
+        .map(m => `Subtopik ${m.no}: ${m.subtopic}`);
+      const pct = Math.round((completedTitles.length / totalMods) * 100);
+      const progressSummary = `${pct}% (${completedTitles.length}/${totalMods})${completedTitles.length ? ' [' + completedTitles.join('; ') + ']' : ''}`;
+
+      const openedTaskTitles = lmsState.tpackModules
+        .filter(m => stu.openedTasks.includes(m.id))
+        .map(m => m.taskLabel || m.subtopic);
+      const mediaTaskSummary = openedTaskTitles.length ? openedTaskTitles.join('; ') : 'Belum ada tugas media dibuka';
+
+      const currentMood = stu.moodToday
+        ? `${stu.moodToday.emoji} ${stu.moodToday.label} (${stu.moodToday.note} - ${stu.moodToday.time})`
+        : 'Belum cek perasaan';
+
+      const moodHistory = (stu.moodHistory && stu.moodHistory.length)
+        ? stu.moodHistory.map(m => `${m.label} (${m.time})`).join(' | ')
+        : '-';
+
+      const lmsAttendance = stu.lmsAttendance || `Hadir (${stu.firstLoginAt || stu.updatedAt})`;
+      const zoomAttendance = stu.zoomAttended
+        ? `Hadir Zoom (${stu.zoomAttendedAt || 'Terkonfirmasi'})`
+        : 'Belum Hadir Zoom';
+
+      const discussionTexts = (stu.discussionPosts && stu.discussionPosts.length)
+        ? stu.discussionPosts.map((p, idx) => `[${idx + 1}] (${p.time}) ${p.text}`).join(' || ')
+        : 'Belum ada kiriman diskusi';
+
+      const avg = Math.round((Number(stu.skorDiskusi) + Number(stu.skorKuis) + Number(stu.skorProject) + Number(stu.skorEvaluasi)) / 4);
+
+      const projectSummary = stu.projectSubmission
+        ? `${stu.projectSubmission.title} | Link: ${stu.projectSubmission.link} | Deskripsi: ${stu.projectSubmission.desc}`
+        : 'Belum mengumpulkan project';
+
+      const uraianSummary = stu.evaluasiSubmission
+        ? `PG: ${stu.evaluasiSubmission.skorPG}/60, Uraian: ${stu.evaluasiSubmission.skorUraian}/40 | U1: ${stu.evaluasiSubmission.uraian1} | U2: ${stu.evaluasiSubmission.uraian2}`
+        : 'Belum mengerjakan evaluasi';
+
+      return {
+        pct,
+        doneCount: completedTitles.length,
+        totalMods,
+        progressSummary,
+        mediaTaskSummary,
+        currentMood,
+        moodHistory,
+        lmsAttendance,
+        zoomAttendance,
+        discussionTexts,
+        avg,
+        projectSummary,
+        uraianSummary
+      };
+    }
+
+    // --- GOOGLE APPS SCRIPT SYNC ---
+    function syncStudentScoreToAppsScript(stu, triggerSource = 'LMS_UPDATE') {
+      const endpoint = (lmsState.teacherConfig.appsScriptUrl || DEFAULT_SCRIPT_URL).trim();
+      if (!endpoint) return;
+
+      const s = buildStudentSummaryData(stu);
+      const payload = {
+        eventType: triggerSource,
+        updatedAt: stu.updatedAt || new Date().toLocaleString('id-ID'),
+        studentName: stu.name,
+        studentClass: stu.classLabel,
+        studentAbsen: stu.absen,
+        currentMood: s.currentMood,
+        moodHistory: s.moodHistory,
+        lmsAttendance: s.lmsAttendance,
+        zoomAttendance: s.zoomAttendance,
+        progressSummary: s.progressSummary,
+        mediaTaskSummary: s.mediaTaskSummary,
+        discussionCount: stu.discussionCount || 0,
+        discussionTexts: s.discussionTexts,
+        skorDiskusi: Number(stu.skorDiskusi) || 0,
+        skorKuis: Number(stu.skorKuis) || 0,
+        skorProject: Number(stu.skorProject) || 0,
+        skorEvaluasi: Number(stu.skorEvaluasi) || 0,
+        rataRata: s.avg,
+        projectSummary: s.projectSummary,
+        projectLink: stu.projectSubmission ? stu.projectSubmission.link : '-',
+        uraianSummary: s.uraianSummary
+      };
+
+      fetch(endpoint, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    // --- PANEL GURU: REKAP LENGKAP & MANAJEMEN TPACK ---
+    function renderGuruDashboardUI() {
+      document.getElementById('guru-btn-open-sheet').href = lmsState.teacherConfig.spreadsheetUrl;
+      document.getElementById('cfg-sheet-url').value = lmsState.teacherConfig.spreadsheetUrl;
+      document.getElementById('cfg-script-url').value = lmsState.teacherConfig.appsScriptUrl;
+      document.getElementById('cfg-link-zoom').value = lmsState.teacherConfig.zoomUrl;
+      document.getElementById('cfg-teacher-pin').value = lmsState.teacherConfig.pin;
+
+      const list = Object.values(lmsState.students);
+      const zoomCount = list.filter(s => s.zoomAttended).length;
+      const unlockedCount = lmsState.tpackModules.filter(m => !m.locked).length;
+      const classAvg = list.length
+        ? Math.round(list.reduce((acc, s) => acc + buildStudentSummaryData(s).avg, 0) / list.length)
+        : 0;
+
+      document.getElementById('guru-stat-students').textContent = `${list.length} Siswa`;
+      document.getElementById('guru-stat-zoom').textContent = `${zoomCount} Hadir Zoom Meeting`;
+      document.getElementById('guru-stat-discussions').textContent = `${lmsState.discussions.length} Kiriman`;
+      document.getElementById('guru-stat-unlocked').textContent = `${unlockedCount} / 4 Modul`;
+      document.getElementById('guru-stat-avg').textContent = `${classAvg}`;
+
+      // Render Kartu Manajemen Materi TPACK
+      const tpackGrid = document.getElementById('guru-tpack-manager-grid');
+      tpackGrid.innerHTML = lmsState.tpackModules.map(mod => `
+        <div class="rounded-2xl p-4 border ${mod.locked ? 'border-rose-200 bg-rose-50/30' : 'border-emerald-200 bg-emerald-50/30'} flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold ${mod.accentText}">${mod.emoji} Subtopik ${mod.no} • ${escapeHTML(mod.knowledgeType)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${mod.locked ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${mod.locked ? '🔒 Dikunci' : '🔓 Terbuka'}
+              </span>
+            </div>
+            <div class="text-sm font-bold text-slate-900">${escapeHTML(mod.subtopic)}</div>
+            <div class="text-[11px] text-slate-500">Teknologi: <strong>${escapeHTML(mod.techMedia)}</strong> • Pedagogi: <strong>${escapeHTML(mod.pedagogy)}</strong></div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200/70">
+            <button type="button" onclick="toggleModuleLock('${mod.id}')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition ${mod.locked ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'}">
+              ${mod.locked ? '🔓 Buka Materi' : '🔒 Kunci Materi'}
+            </button>
+            <button type="button" onclick="openEditTpackModal('${mod.id}')" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+              ✏️ Edit Materi
+            </button>
+            <button type="button" onclick="openTpackMaterial('${mod.id}')" class="py-2 px-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs font-bold transition">
+              👁️ Lihat
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      // Render Tabel Rekap Komprehensif Siswa
+      const tbody = document.getElementById('guru-rekap-tbody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Belum ada siswa yang login dan mengerjakan aktivitas.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(stu => {
+        const s = buildStudentSummaryData(stu);
+        const latestDiskusi = (stu.discussionPosts && stu.discussionPosts.length)
+          ? stu.discussionPosts[stu.discussionPosts.length - 1].text
+          : '';
+
+        return `
+          <tr class="align-top hover:bg-slate-50/70">
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-900">${escapeHTML(stu.name)}</div>
+              <div class="text-[11px] text-slate-500">Kelas ${escapeHTML(stu.classLabel)} • Absen ${escapeHTML(stu.absen)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Aktif: ${escapeHTML(stu.updatedAt)}</div>
+            </td>
+            <td class="py-3 px-3">
+              ${stu.moodToday
+                ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800">${escapeHTML(stu.moodToday.emoji)} ${escapeHTML(stu.moodToday.label)}</span>
+                   <div class="text-[10px] text-slate-500 mt-1">${escapeHTML(stu.moodToday.time)}</div>`
+                : `<span class="text-[11px] text-slate-400">Belum cek emosi</span>`
+              }
+            </td>
+            <td class="py-3 px-3 space-y-1">
+              <div class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">✅ LMS Hadir</div>
+              <div>
+                ${stu.zoomAttended
+                  ? `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">📹 Hadir Zoom</span>`
+                  : `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Belum Zoom</span>`
+                }
+              </div>
+            </td>
+            <td class="py-3 px-3 max-w-[220px] space-y-1">
+              <div class="font-bold text-indigo-700">Materi: ${s.pct}% (${s.doneCount}/${s.totalMods})</div>
+              <div class="text-[11px] text-slate-600">
+                💬 Diskusi: <strong>${stu.discussionCount}x</strong>
+                ${latestDiskusi ? `<p class="text-[10px] text-slate-500 italic line-clamp-2 mt-0.5">"${escapeHTML(latestDiskusi)}"</p>` : ''}
+              </div>
+            </td>
+            <td class="py-3 px-2 text-center">
+              <input type="number" min="0" max="100" value="${stu.skorDiskusi}" onchange="updateStudentScoreByTeacher('${stu.id}', 'skorDiskusi', this.value)" class="w-14 text-center rounded-xl border border-slate-200 bg-slate-50 py-1 font-bold text-sky-700" />
+            </td>
+            <td class="py-3 px-2 text-center">
+              <input type="number" min="0" max="100" value="${stu.skorKuis}" onchange="updateStudentScoreByTeacher('${stu.id}', 'skorKuis', this.value)" class="w-14 text-center rounded-xl border border-slate-200 bg-slate-50 py-1 font-bold text-purple-700" />
+            </td>
+            <td class="py-3 px-2 text-center">
+              <input type="number" min="0" max="100" value="${stu.skorProject}" onchange="updateStudentScoreByTeacher('${stu.id}', 'skorProject', this.value)" class="w-14 text-center rounded-xl border border-slate-200 bg-slate-50 py-1 font-bold text-emerald-700" />
+            </td>
+            <td class="py-3 px-2 text-center">
+              <input type="number" min="0" max="100" value="${stu.skorEvaluasi}" onchange="updateStudentScoreByTeacher('${stu.id}', 'skorEvaluasi', this.value)" class="w-14 text-center rounded-xl border border-slate-200 bg-slate-50 py-1 font-bold text-amber-700" />
+            </td>
+            <td class="py-3 px-2 text-center">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">${s.avg}</span>
+            </td>
+            <td class="py-3 px-3 text-right space-y-1 whitespace-nowrap">
+              <button type="button" onclick="openGuruDetailModal('${stu.id}')" class="block w-full px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold">
+                👁️ Detail Lengkap
+              </button>
+              <button type="button" onclick="syncSingleStudent('${stu.id}')" class="block w-full px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">
+                ☁️ Sync Sheet
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleModuleLock(modId) {
+      const mod = lmsState.tpackModules.find(m => m.id === modId);
+      if (!mod) return;
+      mod.locked = !mod.locked;
+      saveState();
+      renderApp();
+      showToast(`${mod.subtopic} sekarang ${mod.locked ? 'DIKUNCI' : 'DIBUKA'}.`, 'info');
+    }
+
+    function setAllModulesLock(lockVal) {
+      lmsState.tpackModules.forEach(m => { m.locked = lockVal; });
+      saveState();
+      renderApp();
+      showToast(lockVal ? 'Semua materi TPACK dikunci.' : 'Semua materi TPACK dibuka untuk siswa.', 'success');
+    }
+
+    function openEditTpackModal(modId) {
+      const mod = lmsState.tpackModules.find(m => m.id === modId);
+      if (!mod) return;
+      document.getElementById('edit-mod-id').value = mod.id;
+      document.getElementById('edit-mod-subtopic').value = mod.subtopic;
+      document.getElementById('edit-mod-knowledge').value = mod.knowledgeType;
+      document.getElementById('edit-mod-tech').value = mod.techMedia;
+      document.getElementById('edit-mod-pedagogy').value = mod.pedagogy;
+      document.getElementById('edit-mod-url').value = mod.url;
+      document.getElementById('edit-mod-desc').value = mod.description;
+
+      const taskWrap = document.getElementById('edit-mod-task-wrapper');
+      const taskInput = document.getElementById('edit-mod-task-url');
+      if (mod.taskUrl) {
+        taskWrap.classList.remove('hidden');
+        taskInput.value = mod.taskUrl;
+      } else {
+        taskWrap.classList.add('hidden');
+        taskInput.value = '';
+      }
+
+      const modal = document.getElementById('edit-tpack-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditTpackModal() {
+      const modal = document.getElementById('edit-tpack-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditedTpackModule(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-mod-id').value;
+      const mod = lmsState.tpackModules.find(m => m.id === id);
+      if (!mod) return;
+
+      mod.subtopic = document.getElementById('edit-mod-subtopic').value.trim();
+      mod.knowledgeType = document.getElementById('edit-mod-knowledge').value.trim();
+      mod.techMedia = document.getElementById('edit-mod-tech').value.trim();
+      mod.pedagogy = document.getElementById('edit-mod-pedagogy').value.trim();
+      mod.url = document.getElementById('edit-mod-url').value.trim();
+      mod.description = document.getElementById('edit-mod-desc').value.trim();
+      const newTaskUrl = document.getElementById('edit-mod-task-url').value.trim();
+      if (newTaskUrl) mod.taskUrl = newTaskUrl;
+
+      saveState();
+      closeEditTpackModal();
+      renderApp();
+      showToast('Materi TPACK berhasil diperbarui!', 'success');
+    }
+
+    function updateStudentScoreByTeacher(studentId, field, rawVal) {
+      const stu = lmsState.students[studentId];
+      if (!stu) return;
+      stu[field] = Math.max(0, Math.min(100, Number(rawVal) || 0));
+      stu.updatedAt = new Date().toLocaleString('id-ID');
+      saveState();
+      renderGuruDashboardUI();
+      syncStudentScoreToAppsScript(stu, 'KOREKSI_NILAI_GURU');
+      showToast(`Nilai ${stu.name} diperbarui & disinkronkan ke Google Script.`, 'success');
+    }
+
+    function syncSingleStudent(studentId) {
+      const stu = lmsState.students[studentId];
+      if (!stu) return;
+      syncStudentScoreToAppsScript(stu, 'SINKRON_MANUAL_GURU');
+      showToast(`Rekap lengkap ${stu.name} terkirim ke Google Spreadsheet!`, 'success');
+    }
+
+    function syncAllStudentsToSheet() {
+      const list = Object.values(lmsState.students);
+      if (!list.length) {
+        showToast('Belum ada data siswa untuk disinkronkan.', 'info');
+        return;
+      }
+      list.forEach(stu => syncStudentScoreToAppsScript(stu, 'SINKRON_MASSAL_GURU'));
+      showToast(`${list.length} rekap lengkap siswa dikirim ke Google Apps Script!`, 'success');
+    }
+
+    function openGuruDetailModal(studentId) {
+      const stu = lmsState.students[studentId];
+      if (!stu) return;
+      const s = buildStudentSummaryData(stu);
+
+      document.getElementById('detail-modal-student-title').textContent = stu.name;
+      document.getElementById('detail-modal-student-meta').textContent = `Kelas ${stu.classLabel} • No. Absen ${stu.absen} • Aktivitas Terakhir: ${stu.updatedAt}`;
+
+      const moodHtml = `
+        <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-1.5">
+          <div class="font-bold text-indigo-900">🌤️ Perasaan / Emosi Siswa &amp; Kehadiran</div>
+          <div><strong>Perasaan Terkini:</strong> ${escapeHTML(s.currentMood)}</div>
+          <div><strong>Riwayat Perasaan:</strong> ${escapeHTML(s.moodHistory)}</div>
+          <div><strong>Kehadiran LMS:</strong> ${escapeHTML(s.lmsAttendance)} • <strong>Kehadiran Zoom:</strong> ${escapeHTML(s.zoomAttendance)}</div>
+        </div>
+      `;
+
+      const progressHtml = `
+        <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-1.5">
+          <div class="font-bold text-purple-900">📚 Progres Materi TPACK &amp; Tugas Media</div>
+          <div><strong>Capaian Modul:</strong> ${escapeHTML(s.progressSummary)}</div>
+          <div><strong>Tugas Media Dibuka:</strong> ${escapeHTML(s.mediaTaskSummary)}</div>
+        </div>
+      `;
+
+      const diskusiHtml = (stu.discussionPosts && stu.discussionPosts.length)
+        ? `<div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+             <div class="font-bold text-sky-900">💬 Hasil Diskusi Siswa (${stu.discussionPosts.length} Kiriman • Skor: ${stu.skorDiskusi})</div>
+             <div class="space-y-1.5">
+               ${stu.discussionPosts.map((p, i) => `
+                 <div class="p-2.5 rounded-xl bg-white border border-sky-100">
+                   <div class="text-[10px] font-bold text-sky-700">Kiriman #${i + 1} • ${escapeHTML(p.time)}</div>
+                   <p class="text-slate-700 mt-0.5">${escapeHTML(p.text)}</p>
+                 </div>
+               `).join('')}
+             </div>
+           </div>`
+        : `<div class="p-3 rounded-2xl bg-slate-50 text-slate-500">💬 Belum ada kiriman pendapat di Forum Diskusi.</div>`;
+
+      const projHtml = stu.projectSubmission
+        ? `<div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
+             <div class="font-bold text-emerald-900">🚀 Project Siswa (Skor: ${stu.skorProject}): ${escapeHTML(stu.projectSubmission.title)}</div>
+             <div><a href="${escapeHTML(stu.projectSubmission.link)}" target="_blank" class="text-indigo-700 underline break-all">${escapeHTML(stu.projectSubmission.link)}</a></div>
+             <p class="text-slate-700">${escapeHTML(stu.projectSubmission.desc)}</p>
+           </div>`
+        : `<div class="p-3 rounded-2xl bg-slate-50 text-slate-500">🚀 Belum mengumpulkan project.</div>`;
+
+      const evalHtml = stu.evaluasiSubmission
+        ? `<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+             <div class="font-bold text-amber-900">📝 Evaluasi Akhir (Total: ${stu.skorEvaluasi}/100 • PG: ${stu.evaluasiSubmission.skorPG}/60 • Uraian: ${stu.evaluasiSubmission.skorUraian}/40)</div>
+             <div><strong>Jawaban Uraian 1:</strong> ${escapeHTML(stu.evaluasiSubmission.uraian1)}</div>
+             <div><strong>Jawaban Uraian 2:</strong> ${escapeHTML(stu.evaluasiSubmission.uraian2)}</div>
+           </div>`
+        : `<div class="p-3 rounded-2xl bg-slate-50 text-slate-500">📝 Belum mengerjakan evaluasi akhir.</div>`;
+
+      document.getElementById('detail-modal-body').innerHTML = `${moodHtml}${progressHtml}${diskusiHtml}${projHtml}${evalHtml}`;
+      const modal = document.getElementById('guru-detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGuruDetailModal() {
+      const modal = document.getElementById('guru-detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTeacherConfig(e) {
+      e.preventDefault();
+      lmsState.teacherConfig.spreadsheetUrl = document.getElementById('cfg-sheet-url').value.trim();
+      lmsState.teacherConfig.appsScriptUrl = document.getElementById('cfg-script-url').value.trim();
+      lmsState.teacherConfig.zoomUrl = document.getElementById('cfg-link-zoom').value.trim();
+      lmsState.teacherConfig.pin = document.getElementById('cfg-teacher-pin').value.trim() || '1234';
+      saveState();
+      renderGuruDashboardUI();
+      showToast('Pengaturan Guru & Google Spreadsheet tersimpan!', 'success');
+    }
+
+    function copyAppsScriptCode() {
+      const code = document.getElementById('apps-script-snippet').textContent || '';
+      if (!code) return;
+
+      const fallbackCopy = () => {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = code;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showToast('Kode Google Apps Script berhasil disalin!', 'success');
+          } else {
+            showToast('Gagal menyalin otomatis. Silakan blok & salin manual.', 'error');
+          }
+        } catch (err) {
+          showToast('Gagal menyalin otomatis. Silakan blok & salin manual.', 'error');
+        }
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(code).then(() => {
+          showToast('Kode Google Apps Script berhasil disalin!', 'success');
+        }).catch(() => {
+          fallbackCopy();
+        });
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function exportRekapCSV() {
+      const headers = [
+        'Waktu Update', 'Nama Siswa', 'Kelas', 'No Absen',
+        'Perasaan Terkini', 'Riwayat Perasaan',
+        'Kehadiran LMS', 'Kehadiran Zoom',
+        'Progres Materi TPACK', 'Status Tugas Media',
+        'Jumlah Diskusi', 'Hasil Diskusi Lengkap',
+        'Skor Diskusi', 'Skor Kuis', 'Skor Project', 'Skor Evaluasi',
+        'Rata-rata', 'Detail Project', 'Jawaban Uraian Evaluasi'
+      ];
+
+      const rows = Object.values(lmsState.students).map(stu => {
+        const s = buildStudentSummaryData(stu);
+        return [
+          stu.updatedAt, stu.name, stu.classLabel, stu.absen,
+          s.currentMood, s.moodHistory,
+          s.lmsAttendance, s.zoomAttendance,
+          s.progressSummary, s.mediaTaskSummary,
+          stu.discussionCount, s.discussionTexts,
+          stu.skorDiskusi, stu.skorKuis, stu.skorProject, stu.skorEvaluasi,
+          s.avg, s.projectSummary, s.uraianSummary
+        ];
+      });
+
+      const csv = [headers, ...rows].map(r => r.map(c => `"${String(c ?? '').replaceAll('"', '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap-lengkap-ruangemosi-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV rekap lengkap siswa berhasil diunduh!', 'success');
+    }
+
+    // --- LATIHAN NAPAS 4-4-4 ---
+    function startBreathingExercise() {
+      stopBreathingExercise();
+      breathRunning = true;
+      const phases = [
+        { label: 'Tarik Napas (4 dtk)', instruction: 'Tarik napas pelan melalui hidung...', bg: 'bg-sky-100 border-sky-500 text-sky-900 scale-105' },
+        { label: 'Tahan Napas (4 dtk)', instruction: 'Tahan napas dengan lembut...', bg: 'bg-indigo-100 border-indigo-500 text-indigo-900 scale-105' },
+        { label: 'Hembuskan (4 dtk)', instruction: 'Hembuskan perlahan melalui mulut...', bg: 'bg-teal-100 border-teal-500 text-teal-900 scale-95' }
+      ];
+      let phaseIndex = 0;
+      function runPhase() {
+        if (!breathRunning) return;
+        const current = phases[phaseIndex % phases.length];
+        const circle = document.getElementById('breath-circle');
+        circle.className = `breath-circle w-16 h-16 rounded-full border-2 flex flex-col items-center justify-center shrink-0 ${current.bg}`;
+        document.getElementById('breath-phase').textContent = current.label;
+        document.getElementById('breath-instruction').textContent = current.instruction;
+        let sec = 4;
+        document.getElementById('breath-count').textContent = sec;
+        clearInterval(breathTimer);
+        breathTimer = setInterval(() => {
+          sec -= 1;
+          if (sec > 0) {
+            document.getElementById('breath-count').textContent = sec;
+          } else {
+            clearInterval(breathTimer);
+            phaseIndex += 1;
+            runPhase();
+          }
+        }, 1000);
+      }
+      runPhase();
+    }
+
+    function stopBreathingExercise() {
+      breathRunning = false;
+      clearInterval(breathTimer);
+      const circle = document.getElementById('breath-circle');
+      if (circle) {
+        circle.className = 'breath-circle w-16 h-16 rounded-full bg-teal-100 border-2 border-teal-400 flex flex-col items-center justify-center shrink-0';
+        document.getElementById('breath-count').textContent = '4';
+        document.getElementById('breath-phase').textContent = 'Siap Berlatih';
+        document.getElementById('breath-instruction').textContent = 'Tekan Mulai untuk menenangkan pikiran dan detak jantung.';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', renderApp);
+  </script>
+</body>
+</html>
